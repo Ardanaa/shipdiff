@@ -1,0 +1,36 @@
+{
+  "name": "shipdiff",
+  "version": "1.0.0",
+  "description": "A tiny Git-based CLI for packaging changed files since your last handoff.",
+  "license": "MIT",
+  "main": "src/index.js",
+  "bin": {
+    "shipdiff": "./bin/shipdiff.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node ./bin/shipdiff.js",
+    "pack:check": "npm pack --dry-run"
+  },
+  "keywords": [
+    "git",
+    "diff",
+    "handoff",
+    "deployment",
+    "manual-deployment",
+    "ftp",
+    "sftp",
+    "filezilla",
+    "cli",
+    "developer-tools"
+  ]
+}
