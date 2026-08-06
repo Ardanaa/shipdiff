@@ -119,6 +119,8 @@ That commit becomes the baseline for the next revision.
 | `shipdiff` | Generate the next handoff from changes since the last completed revision |
 | `shipdiff status` | Show the last completed revision and pending changes |
 | `shipdiff done` | Mark the current generated revision as delivered |
+| `shipdiff log` | Show history of all completed revisions (latest first) |
+| `shipdiff log --summary` | Show cumulative net unique files changed across all revisions |
 | `shipdiff reset` | Reset tracking and use the current commit as a new baseline |
 | `shipdiff --help` | Show CLI help |
 | `shipdiff --version` | Show the installed version |

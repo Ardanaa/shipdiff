@@ -27,15 +27,36 @@ function done(root = process.cwd()) {
   const hasChanges = changes.added.length || changes.modified.length || changes.deleted.length || changes.renamed.length;
   if (!hasChanges) throw new Error('No changes found between the last handoff and HEAD.');
 
-  const next = {
-    revision: state.revision + 1,
+  const nextRevision = state.revision + 1;
+  const nextRevisionName = revisionName(nextRevision);
+  const now = new Date().toISOString();
+  const currentBranch = getCurrentBranch(root);
+
+  const historyEntry = {
+    revision: nextRevision,
+    revisionName: nextRevisionName,
     commit: head,
-    branch: getCurrentBranch(root),
-    completedAt: new Date().toISOString(),
+    branch: currentBranch,
+    completedAt: now,
+    type: 'revision',
+    changes: {
+      added: changes.added,
+      modified: changes.modified,
+      renamed: changes.renamed,
+      deleted: changes.deleted,
+    },
+  };
+
+  const next = {
+    revision: nextRevision,
+    commit: head,
+    branch: currentBranch,
+    completedAt: now,
+    history: [...(state.history || []), historyEntry],
   };
 
   writeState(next, root);
-  console.log(`\n${revisionName(next.revision)} marked as completed.`);
+  console.log(`\n${nextRevisionName} marked as completed.`);
   console.log(`Commit: ${head.slice(0, 7)}`);
   console.log(`Time:   ${next.completedAt}\n`);
 }

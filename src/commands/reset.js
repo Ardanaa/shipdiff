@@ -9,11 +9,23 @@ function reset(root = process.cwd()) {
 
   ensureIgnoreEntries(root);
   removeOutputDir(root);
+  const now = new Date().toISOString();
   writeState({
     revision: 0,
     commit,
     branch,
-    completedAt: null,
+    completedAt: now,
+    history: [
+      {
+        revision: 0,
+        revisionName: 'R00',
+        commit,
+        branch,
+        completedAt: now,
+        type: 'baseline',
+        changes: { added: [], modified: [], renamed: [], deleted: [] },
+      },
+    ],
   }, root);
 
   console.log('\nHandoff state reset.');

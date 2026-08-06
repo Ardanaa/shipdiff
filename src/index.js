@@ -4,17 +4,20 @@ const generate = require('./commands/generate');
 const status = require('./commands/status');
 const done = require('./commands/done');
 const reset = require('./commands/reset');
+const log = require('./commands/log');
 
 function help() {
   console.log(`
 Usage:
-  shipdiff init       Initialize tracking from the current commit
-  shipdiff            Generate _shipdiff/ from changes since last completed handoff
-  shipdiff status     Show current shipdiff status and pending changes
-  shipdiff done       Mark the current commit as successfully handed off
-  shipdiff reset      Reset tracking and use current commit as R00
-  shipdiff --version  Show installed version
-  shipdiff help       Show this help
+  shipdiff init          Initialize tracking from the current commit
+  shipdiff               Generate _shipdiff/ from changes since last completed handoff
+  shipdiff status        Show current shipdiff status and pending changes
+  shipdiff done          Mark the current commit as successfully handed off
+  shipdiff log           Show history of all completed revisions (latest first)
+  shipdiff log --summary Show cumulative net unique files changed across all revisions
+  shipdiff reset         Reset tracking and use current commit as R00
+  shipdiff --version     Show installed version
+  shipdiff help          Show this help
 
 Typical flow:
   git add .
@@ -38,6 +41,9 @@ async function runCli(args) {
       return done();
     case 'reset':
       return reset();
+    case 'log':
+    case 'history':
+      return log(args.slice(1));
     case 'help':
     case '--help':
     case '-h':

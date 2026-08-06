@@ -10,6 +10,9 @@ function readState(root = process.cwd()) {
     if (!Number.isInteger(state.revision) || !state.commit) {
       throw new Error();
     }
+    if (!Array.isArray(state.history)) {
+      state.history = [];
+    }
     return state;
   } catch {
     throw new Error('Invalid .shipdiff-state.json. Run "shipdiff reset" to rebuild it.');

@@ -15,11 +15,23 @@ function init(root = process.cwd()) {
   const branch = getCurrentBranch(root);
   const addedIgnores = ensureIgnoreEntries(root);
 
+  const now = new Date().toISOString();
   writeState({
     revision: 0,
     commit,
     branch,
-    completedAt: null,
+    completedAt: now,
+    history: [
+      {
+        revision: 0,
+        revisionName: revisionName(0),
+        commit,
+        branch,
+        completedAt: now,
+        type: 'baseline',
+        changes: { added: [], modified: [], renamed: [], deleted: [] },
+      },
+    ],
   }, root);
 
   console.log('\nHandoff initialized.');
