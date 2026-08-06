@@ -44,7 +44,7 @@ async function runCli(args) {
     case 'generate':
       return generate();
     default:
-      throw new Error(`Unknown command: ${command}. Run "handoff help".`);
+      throw new Error(`Unknown command: ${command}. Run "shipdiff help".`);
   }
 }
 

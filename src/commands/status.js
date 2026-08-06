@@ -40,7 +40,7 @@ function status(root = process.cwd()) {
   if (uncommitted.length) {
     console.log(`\nUncommitted changes: ${uncommitted.length}`);
     for (const line of uncommitted) console.log(`- ${line.slice(3).trim()}`);
-    console.log('\nCommit these changes before running "handoff".');
+    console.log('\nCommit these changes before running "shipdiff".');
   } else {
     console.log('\nWorking tree is clean.');
   }
