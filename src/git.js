@@ -1,4 +1,5 @@
 const { execFileSync } = require('child_process');
+const { OUTPUT_DIR_NAME, STATE_FILE_NAME } = require('./constants');
 
 function git(args, cwd = process.cwd(), options = {}) {
   return execFileSync('git', args, {
@@ -42,7 +43,7 @@ function getWorkingTreeChanges(root = process.cwd()) {
 function assertCleanWorkingTree(root = process.cwd()) {
   const changes = getWorkingTreeChanges(root).filter((line) => {
     const file = line.slice(3).trim();
-    return !file.startsWith('_shipdiff/') && file !== '.shipdiff-state.json';
+    return !file.startsWith(`${OUTPUT_DIR_NAME}/`) && file !== STATE_FILE_NAME;
   });
 
   if (changes.length) {
@@ -88,8 +89,8 @@ function getChangesSince(baseCommit, root = process.cwd()) {
     root
   );
   const changes = parseNameStatus(output);
-  const ignored = new Set(['.gitignore', '.shipdiff-state.json']);
-  const keep = (file) => !ignored.has(file) && !file.startsWith('_shipdiff/');
+  const ignored = new Set(['.gitignore', STATE_FILE_NAME]);
+  const keep = (file) => !ignored.has(file) && !file.startsWith(`${OUTPUT_DIR_NAME}/`);
 
   return {
     added: changes.added.filter(keep),

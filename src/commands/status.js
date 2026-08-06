@@ -9,6 +9,7 @@ const {
 } = require('../git');
 const { readState } = require('../state');
 const { revisionName } = require('../utils');
+const { OUTPUT_DIR_NAME, STATE_FILE_NAME } = require('../constants');
 
 function status(root = process.cwd()) {
   assertGitRepo(root);
@@ -21,7 +22,7 @@ function status(root = process.cwd()) {
   const changes = getChangesSince(state.commit, root);
   const uncommitted = getWorkingTreeChanges(root).filter((line) => {
     const file = line.slice(3).trim();
-    return !file.startsWith('_shipdiff/') && file !== '.shipdiff-state.json';
+    return !file.startsWith(`${OUTPUT_DIR_NAME}/`) && file !== STATE_FILE_NAME;
   });
 
   console.log(`\nLast completed: ${revisionName(state.revision)}`);
