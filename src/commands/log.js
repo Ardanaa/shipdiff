@@ -1,4 +1,4 @@
-const { assertGitRepo, verifyCommit, getChangesSince, getHead } = require('../git');
+const { getRepoRoot, verifyCommit, getChangesSince } = require('../git');
 const { readState } = require('../state');
 const { revisionName } = require('../utils');
 
@@ -23,14 +23,15 @@ function printSection(title, items) {
 
 function showSummary(state, root) {
   const initialCommit = (state.history && state.history[0] && state.history[0].commit) || state.commit;
-  const currentHead = getHead(root);
-  const changes = getChangesSince(initialCommit, root);
+  // Compare against the last completed handoff, not HEAD: commits that have
+  // not been handed off yet are not part of any revision.
+  const changes = getChangesSince(initialCommit, root, state.commit);
 
   console.log(`\n======================================================`);
   console.log(`Shipdiff Cumulative Summary (${revisionName(0)} -> ${revisionName(state.revision)})`);
   console.log(`======================================================`);
   console.log(`Baseline Commit: ${initialCommit.slice(0, 7)}`);
-  console.log(`Current HEAD:    ${currentHead.slice(0, 7)}`);
+  console.log(`Last Handoff:    ${state.commit.slice(0, 7)}`);
 
   printSection('+ ADDED', changes.added);
   printSection('~ MODIFIED', changes.modified);
@@ -39,8 +40,8 @@ function showSummary(state, root) {
   console.log('');
 }
 
-function log(args = [], root = process.cwd()) {
-  assertGitRepo(root);
+function log(args = [], cwd = process.cwd()) {
+  const root = getRepoRoot(cwd);
 
   const state = readState(root);
   if (!state) throw new Error('Handoff is not initialized. Run "shipdiff init" first.');

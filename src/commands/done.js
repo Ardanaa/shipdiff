@@ -1,5 +1,5 @@
 const {
-  assertGitRepo,
+  getRepoRoot,
   assertCleanWorkingTree,
   getHead,
   getCurrentBranch,
@@ -9,8 +9,8 @@ const {
 const { readState, writeState } = require('../state');
 const { revisionName } = require('../utils');
 
-function done(root = process.cwd()) {
-  assertGitRepo(root);
+function done(cwd = process.cwd()) {
+  const root = getRepoRoot(cwd);
   assertCleanWorkingTree(root);
 
   const state = readState(root);
@@ -21,6 +21,17 @@ function done(root = process.cwd()) {
   if (head === state.commit) {
     console.log(`\nNothing new to mark as done. Last completed handoff is ${revisionName(state.revision)}.\n`);
     return;
+  }
+
+  if (!state.pending) {
+    throw new Error('No handoff has been generated yet. Run "shipdiff" to generate it first.');
+  }
+  if (state.pending.commit !== head) {
+    throw new Error(
+      `There are new commits since ${revisionName(state.pending.revision)} was generated ` +
+        `(generated at ${state.pending.commit.slice(0, 7)}, HEAD is ${head.slice(0, 7)}).\n` +
+        'Run "shipdiff" again and deliver the updated _shipdiff/ before running "shipdiff done".'
+    );
   }
 
   const changes = getChangesSince(state.commit, root);

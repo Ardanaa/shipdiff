@@ -70,23 +70,21 @@ shipdiff
 Example output:
 
 ```text
-Shipdiff R01
+R01 generated.
++ Added:    1
+~ Modified: 2
+> Renamed:  0
+- Deleted:  1
 
-ADDED
-+ assets/images/new-banner.webp
+Output: _shipdiff/ (summary in REVISION.txt)
 
-MODIFIED
-~ index.html
-~ assets/css/home.css
-
-DELETED
+Warning: delete these manually from FileZilla/server:
 - assets/images/old-banner.webp
 
-Output: _shipdiff/
-
-After delivery:
-shipdiff done
+After the upload/handoff is complete, run: shipdiff done
 ```
+
+The full file list is written to `_shipdiff/REVISION.txt`.
 
 The generated directory preserves your project structure:
 
@@ -111,6 +109,8 @@ shipdiff done
 
 That commit becomes the baseline for the next revision.
 
+`shipdiff done` only completes what was actually generated. If you commit again after running `shipdiff`, it stops and asks you to run `shipdiff` again, so a commit can never be marked as delivered without having been in `_shipdiff/`.
+
 ## Commands
 
 | Command | What it does |
@@ -118,12 +118,14 @@ That commit becomes the baseline for the next revision.
 | `shipdiff init` | Initialize tracking and use the current commit as `R00` |
 | `shipdiff` | Generate the next handoff from changes since the last completed revision |
 | `shipdiff status` | Show the last completed revision and pending changes |
-| `shipdiff done` | Mark the current generated revision as delivered |
+| `shipdiff done` | Mark the generated revision as delivered (refuses if HEAD moved since it was generated) |
 | `shipdiff log` | Show history of all completed revisions (latest first) |
-| `shipdiff log --summary` | Show cumulative net unique files changed across all revisions |
-| `shipdiff reset` | Reset tracking and use the current commit as a new baseline |
+| `shipdiff log --summary` | Show cumulative net unique files changed across all completed revisions |
+| `shipdiff reset` | Reset tracking and use the current commit as a new baseline (requires `--yes` once revisions have been completed, because it discards their history) |
 | `shipdiff --help` | Show CLI help |
 | `shipdiff --version` | Show the installed version |
+
+Commands can be run from any directory inside the repository.
 
 ## What gets detected?
 
@@ -137,11 +139,15 @@ Shipdiff uses Git to detect:
 Replacing an image while keeping the same filename is still detected as a modification.
 
 ```text
-MODIFIED
-~ assets/images/hero.jpg
+MODIFIED:
+- assets/images/hero.jpg
 ```
 
 Deleted files cannot be copied into `_shipdiff/`, so Shipdiff lists them in the terminal and in `REVISION.txt` so you know what must be removed from the destination.
+
+If your project has its own `REVISION.txt` at the root, the summary is written to `SHIPDIFF-REVISION.txt` instead so your file is not overwritten.
+
+If the last handoff is not an ancestor of the current commit (for example after switching branches or rewriting history), Shipdiff prints a warning so you can review the file list before delivering.
 
 ## Clean working tree
 

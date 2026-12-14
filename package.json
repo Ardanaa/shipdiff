@@ -3,6 +3,14 @@
   "version": "1.1.0",
   "description": "A tiny Git-based CLI for packaging changed files since your last handoff.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ardanaa/shipdiff.git"
+  },
+  "homepage": "https://github.com/Ardanaa/shipdiff#readme",
+  "bugs": {
+    "url": "https://github.com/Ardanaa/shipdiff/issues"
+  },
   "main": "src/index.js",
   "bin": {
     "shipdiff": "./bin/shipdiff.js"

@@ -1,9 +1,9 @@
-const { assertGitRepo, getHead, getCurrentBranch } = require('../git');
-const { readState, writeState } = require('../state');
+const { getRepoRoot, getHead, getCurrentBranch } = require('../git');
+const { readState, writeState, createBaselineState } = require('../state');
 const { ensureIgnoreEntries, revisionName } = require('../utils');
 
-function init(root = process.cwd()) {
-  assertGitRepo(root);
+function init(cwd = process.cwd()) {
+  const root = getRepoRoot(cwd);
 
   const existing = readState(root);
   if (existing) {
@@ -14,25 +14,7 @@ function init(root = process.cwd()) {
   const commit = getHead(root);
   const branch = getCurrentBranch(root);
   const addedIgnores = ensureIgnoreEntries(root);
-
-  const now = new Date().toISOString();
-  writeState({
-    revision: 0,
-    commit,
-    branch,
-    completedAt: now,
-    history: [
-      {
-        revision: 0,
-        revisionName: revisionName(0),
-        commit,
-        branch,
-        completedAt: now,
-        type: 'baseline',
-        changes: { added: [], modified: [], renamed: [], deleted: [] },
-      },
-    ],
-  }, root);
+  writeState(createBaselineState(commit, branch), root);
 
   console.log('\nHandoff initialized.');
   console.log(`Baseline: R00`);

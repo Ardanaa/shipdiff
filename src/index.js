@@ -16,6 +16,7 @@ Usage:
   shipdiff log           Show history of all completed revisions (latest first)
   shipdiff log --summary Show cumulative net unique files changed across all revisions
   shipdiff reset         Reset tracking and use current commit as R00
+                         (needs --yes once revisions have been completed)
   shipdiff --version     Show installed version
   shipdiff help          Show this help
 
@@ -29,21 +30,34 @@ Typical flow:
 `);
 }
 
+function assertOptions(args, allowed = []) {
+  const unknown = args.find((arg) => !allowed.includes(arg));
+  if (unknown === undefined) return;
+  const kind = unknown.startsWith('-') ? 'Unknown option' : 'Unexpected argument';
+  throw new Error(`${kind}: ${unknown}. Run "shipdiff help".`);
+}
+
 async function runCli(args) {
   const command = args[0];
+  const rest = args.slice(1);
 
   switch (command) {
     case 'init':
+      assertOptions(rest);
       return init();
     case 'status':
+      assertOptions(rest);
       return status();
     case 'done':
+      assertOptions(rest);
       return done();
     case 'reset':
-      return reset();
+      assertOptions(rest, ['--yes', '-y']);
+      return reset(rest);
     case 'log':
     case 'history':
-      return log(args.slice(1));
+      assertOptions(rest, ['--summary', '-s']);
+      return log(rest);
     case 'help':
     case '--help':
     case '-h':
@@ -54,6 +68,7 @@ async function runCli(args) {
       return;
     case undefined:
     case 'generate':
+      assertOptions(rest);
       return generate();
     default:
       throw new Error(`Unknown command: ${command}. Run "shipdiff help".`);

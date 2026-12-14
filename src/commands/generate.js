@@ -1,16 +1,22 @@
 const fs = require('fs');
 const path = require('path');
 const {
-  assertGitRepo,
+  getRepoRoot,
   assertCleanWorkingTree,
   getHead,
   getCurrentBranch,
   verifyCommit,
+  isAncestorOfHead,
   getChangesSince,
   getCommitMessagesSince,
 } = require('../git');
-const { readState } = require('../state');
-const { getPaths } = require('../constants');
+const { readState, writeState } = require('../state');
+const {
+  getPaths,
+  OUTPUT_DIR_NAME,
+  REVISION_FILE_NAME,
+  FALLBACK_REVISION_FILE_NAME,
+} = require('../constants');
 const {
   revisionName,
   resetOutputDir,
@@ -26,8 +32,8 @@ function section(title, items) {
   ];
 }
 
-function generate(root = process.cwd()) {
-  assertGitRepo(root);
+function generate(cwd = process.cwd()) {
+  const root = getRepoRoot(cwd);
   assertCleanWorkingTree(root);
 
   const state = readState(root);
@@ -54,8 +60,9 @@ function generate(root = process.cwd()) {
     return;
   }
 
+  const copyTargets = flattenCopyTargets(changes);
   resetOutputDir(root);
-  for (const file of flattenCopyTargets(changes)) copyPreservingPath(file, root);
+  for (const file of copyTargets) copyPreservingPath(file, root);
 
   const renamedLines = changes.renamed.map(({ from, to }) => `${from} -> ${to}`);
   const lines = [
@@ -75,15 +82,28 @@ function generate(root = process.cwd()) {
     '- Files listed under DELETED must be removed manually from the destination/server.',
   ];
 
-  const { revisionFile } = getPaths(root);
-  fs.writeFileSync(revisionFile, `${lines.join('\n')}\n`);
+  const revisionFileName = copyTargets.includes(REVISION_FILE_NAME)
+    ? FALLBACK_REVISION_FILE_NAME
+    : REVISION_FILE_NAME;
+  fs.writeFileSync(path.join(getPaths(root).outputDir, revisionFileName), `${lines.join('\n')}\n`);
+
+  // Remember exactly which commit this output was built from, so "done" can
+  // refuse to mark commits that were never generated.
+  writeState({ ...state, pending: { revision: nextRevision, commit: head } }, root);
 
   console.log(`\n${nextRevisionName} generated.`);
   console.log(`+ Added:    ${changes.added.length}`);
   console.log(`~ Modified: ${changes.modified.length}`);
   console.log(`> Renamed:  ${changes.renamed.length}`);
   console.log(`- Deleted:  ${changes.deleted.length}`);
-  console.log('\nOutput: _shipdiff/');
+  console.log(`\nOutput: ${OUTPUT_DIR_NAME}/ (summary in ${revisionFileName})`);
+
+  if (!isAncestorOfHead(state.commit, root)) {
+    console.log(
+      `\nWarning: the last handoff (${state.commit.slice(0, 7)}) is not an ancestor of HEAD. ` +
+        'You may be on a different branch or history was rewritten; review the file list before delivering.'
+    );
+  }
 
   if (changes.deleted.length) {
     console.log('\nWarning: delete these manually from FileZilla/server:');

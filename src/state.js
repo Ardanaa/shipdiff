@@ -1,5 +1,6 @@
 const fs = require('fs');
 const { getPaths } = require('./constants');
+const { revisionName } = require('./utils');
 
 function readState(root = process.cwd()) {
   const { stateFile } = getPaths(root);
@@ -29,4 +30,26 @@ function removeState(root = process.cwd()) {
   if (fs.existsSync(stateFile)) fs.rmSync(stateFile, { force: true });
 }
 
-module.exports = { readState, writeState, removeState };
+// Fresh state with `commit` as R00 and no completed revisions.
+function createBaselineState(commit, branch) {
+  const now = new Date().toISOString();
+  return {
+    revision: 0,
+    commit,
+    branch,
+    completedAt: now,
+    history: [
+      {
+        revision: 0,
+        revisionName: revisionName(0),
+        commit,
+        branch,
+        completedAt: now,
+        type: 'baseline',
+        changes: { added: [], modified: [], renamed: [], deleted: [] },
+      },
+    ],
+  };
+}
+
+module.exports = { readState, writeState, removeState, createBaselineState };
