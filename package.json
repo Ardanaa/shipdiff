@@ -1,6 +1,6 @@
 {
   "name": "shipdiff",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A tiny Git-based CLI for packaging changed files since your last handoff.",
   "license": "MIT",
   "repository": {
